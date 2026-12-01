@@ -1,0 +1,10 @@
+# Web 层依赖
+fastapi
+uvicorn
+sse-starlette
+httpx
+pydantic
+anyio
+
+# 本地 tau harness：单独安装，只要 harness 不要其完整 CLI 依赖
+#   pip install --no-deps -e ./tau-src

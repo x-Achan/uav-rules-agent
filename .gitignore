@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+data/*.db
+data/sessions/*.jsonl
+data/sessions/*.messages.json
+tau-src/
+.venv/
+node_modules/
+package.json
+package-lock.json
+shots/
+.playwright-cli/
