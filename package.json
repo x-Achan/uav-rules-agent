@@ -1,4 +1,12 @@
 {
+  "name": "uav-rule-mining",
+  "version": "0.1.0",
+  "private": true,
+  "description": "低空数字飞行规则挖掘助手：场景要素抽取、条款证据检索、带证据的规则起草与校核",
+  "scripts": {
+    "ui:check": "node scripts/ui_check.js",
+    "e2e": "node scripts/shot.js"
+  },
   "dependencies": {
     "playwright-core": "^1.65.1"
   }

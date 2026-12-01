@@ -11,7 +11,7 @@
 ## 目录地图
 
 ```
-低空规则/                    仓库根
+uav-rule-mining/             仓库根
 ├── frontend/                前端（纯静态，无构建链）
 │   ├── index.html           页面骨架（30 行，只挂资源）
 │   └── assets/
