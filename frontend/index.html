@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>低空数字飞行规则平台 · 原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark" id="logoMark"></div>
+      <div>
+        <div class="logo-title">低空数字飞行规则平台</div>
+      </div>
+    </div>
+    <div class="nav-group">规则生产</div>
+    <div class="nav-item" data-nav="mining">数字飞行规则挖掘</div>
+    <div class="nav-item" data-nav="rules">数字飞行规则条目管理</div>
+    <div class="nav-group">规则组织</div>
+    <div class="nav-item" data-nav="sets">数字飞行规则集管理</div>
+    <div class="nav-item" data-nav="lib">数字飞行规则库</div>
+  </aside>
+  <div class="main" id="view"></div>
+</div>
+
+<div id="toast"></div>
+<div id="modal" class="modal-mask hidden"></div>
+<div id="ctxMenuLayer"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

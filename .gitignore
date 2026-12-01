@@ -1,13 +1,24 @@
+# ---- 密钥与本地配置 ----
 .env
+
+# ---- Python ----
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
+
+# ---- Node（前端 E2E 工具链，仅本地安装） ----
+node_modules/
+.playwright-cli/
+
+# ---- 运行时数据：可删可重建，不进版本库 ----
 data/*.db
 data/sessions/*.jsonl
 data/sessions/*.messages.json
+data/server.log
+
+# ---- 外部框架源码（以 -e 方式安装，不入库） ----
 tau-src/
-.venv/
-node_modules/
-package.json
-package-lock.json
+
+# ---- 验证产物截图 ----
 shots/
-.playwright-cli/

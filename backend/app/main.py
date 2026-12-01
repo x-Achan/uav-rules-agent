@@ -257,11 +257,19 @@ async def health():
 async def index():
     f = WEB_DIR / "index.html"
     if not f.exists():
-        return JSONResponse({"error": "web/index.html 不存在"}, status_code=500)
+        return JSONResponse({"error": "frontend/index.html 不存在"}, status_code=500)
     return FileResponse(f)
 
 
 def mount_static() -> None:
+    """托管前端静态资源。
+
+    /  -> frontend/index.html
+    /assets/*  -> frontend/assets/*（index.html 里用相对路径 assets/xxx 引用）
+    /static/*  -> frontend/*（兼容旧引用）
+    """
     from fastapi.staticfiles import StaticFiles
+    if (WEB_DIR / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")
     if WEB_DIR.exists():
         app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
