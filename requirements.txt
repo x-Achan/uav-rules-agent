@@ -6,5 +6,7 @@ httpx
 pydantic
 anyio
 
-# 本地 tau harness：单独安装，只要 harness 不要其完整 CLI 依赖
-#   pip install --no-deps -e ./tau-src
+# Agent harness：backend/vendor/tau（HuggingFace tau 的本地 fork，会改内部逻辑，故不入 PyPI 依赖）
+# editable 安装，改源码立即生效；只要 harness 不要它的 CLI 依赖，所以加 --no-deps：
+#   pip install --no-deps -e ./backend/vendor/tau
+# 上游基线：github.com/huggingface/tau @ 775ed05（v0.4.12）

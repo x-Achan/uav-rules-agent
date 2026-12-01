@@ -19,23 +19,41 @@ uav-rule-mining/             仓库根
 │       └── app.js           全部界面逻辑（状态/渲染/SSE 桥接）
 ├── backend/                 后端（FastAPI + Agent）
 │   ├── run.py               启动入口
-│   └── app/
-│       ├── main.py          HTTP/SSE 接口，托管前端
-│       ├── config.py        路径与配置（唯一读 .env 的地方）
-│       ├── domain.py        领域模型：19 项要素、条目、证据、问题
-│       ├── store.py         SQLite 持久化
-│       ├── agent/
-│       │   ├── factory.py   组装 Agent（模型 + 工具 + 护栏）
-│       │   ├── guards.py    门禁：无证据不许起草、C 级不许支撑阈值
-│       │   ├── prompt.py    系统提示词
-│       │   └── tools/       工具实现（场景 / 条款 / 条目）
-│       └── retrieval/       检索层（当前 stub，未来换 Milvus 双路召回）
+│   ├── app/                 自有应用代码
+│   │   ├── main.py          HTTP/SSE 接口，托管前端
+│   │   ├── config.py        路径与配置（唯一读 .env 的地方）
+│   │   ├── domain.py        领域模型：19 项要素、条目、证据、问题
+│   │   ├── store.py         SQLite 持久化
+│   │   ├── agent/
+│   │   │   ├── factory.py   组装 Agent（模型 + 工具 + 护栏）
+│   │   │   ├── guards.py    门禁：无证据不许起草、C 级不许支撑阈值
+│   │   │   ├── prompt.py    系统提示词
+│   │   │   └── tools/       工具实现（场景 / 条款 / 条目）
+│   │   └── retrieval/       检索层（当前 stub，未来换 Milvus 双路召回）
+│   └── vendor/tau/          tau harness 源码（**fork，会改**；上游 v0.4.12 @ 775ed05）
 ├── 低空规则/                 文件库：需求、详设、技术路线、验证材料（**只读**）
 ├── docs/                    架构、接口契约、决策记录
 ├── scripts/                 开发与验证脚本（联调用，不参与打包）
 ├── data/                    运行时数据：库、会话、日志（可删可重建）
 └── shots/                   验证截图（不入库）
 ```
+
+### vendored fork 政策：tau
+
+**`backend/vendor/tau/` 是本项目代码的一部分，会被修改，纳入版本控制。**
+它源自 HuggingFace 的 [tau](https://github.com/huggingface/tau)（MIT），上游基线 `v0.4.12` @ `775ed05`。
+
+- 分层：`backend/app/` 是应用层，只调用 `AgentHarness` / `AgentTool` 的公开接口；
+  `backend/vendor/tau/` 是框架层，可以改内部实现。**应用逻辑不要写进 vendor。**
+- **改 tau 的规矩**：每次改动在 commit message 里加 `tau:` 前缀（如 `tau: 工具超时后不抛错而是返回可重试结果`），
+  这样将来和上游对照时，`git log --grep '^tau:'` 一条命令就能列出所有本地修改。
+- **升级上游时**：本仓库里它是普通目录而非 submodule，拿不到上游历史，基线 commit `775ed05` 是唯一锚点。
+  升级流程是——拉上游新版本到临时目录，与该 commit 做 diff，逐处把本地修改迁移过去。
+- **安装方式**：editable（`pip install --no-deps -e ./backend/vendor/tau`），改完源码不用重装，重启进程即生效。
+- `--no-deps` 必须保留：tau 的 `textual` / `typer` / `rich` / `pillow` 是它自带 CLI 用的，
+  我们只用 harness，装了白增约 40 MB。
+- 上游 `.git` 已移出仓库（备份于 `桌面/uav-tau-upstream-git.bak`）。**不要把它挪回来**：
+  嵌套 git 仓库会让外层仓库只记录一个 commit 指针，本地改动全部无法入库。
 
 ## 三条硬边界
 

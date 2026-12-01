@@ -32,7 +32,7 @@
 ```bash
 # 1. 依赖（首次）
 .venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pip install --no-deps -e ./tau-src   # 本地 tau 源码，只用 harness
+.venv/Scripts/python.exe -m pip install --no-deps -e ./backend/vendor/tau   # harness 源码，改了立即生效
 
 # 2. 密钥：复制 .env.example 为 .env 并填 DEEPSEEK_API_KEY
 

@@ -17,8 +17,5 @@ data/sessions/*.jsonl
 data/sessions/*.messages.json
 data/server.log
 
-# ---- 外部框架源码（以 -e 方式安装，不入库） ----
-tau-src/
-
 # ---- 验证产物截图 ----
 shots/
