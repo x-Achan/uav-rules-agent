@@ -3179,7 +3179,7 @@ function inferDirection(text) {
 }
 function stage3Text() {
   const outs = state.userRoles.map(k => ROLE_OUTCOMES[k]).filter(Boolean).join('\n');
-  return '生成前校验通过：动作均在允许清单内 ✓ 无编造数值（一律参数占位）✓ 不依赖机型不具备的能力 ✓ 依据引用与新增设计分开标注 ✓。\n另：检索"恢复确认时间典型值"零命中——确认时长保持参数占位、不补造数值；"固定配置还是交下游寻优"作为待确认项挂起。\n✅ 生成完成（v1.0）。覆盖矩阵上的三个洞已在草案中标注"留待反例校核"，后续将用具体反例逐个修订。右侧预览可切换角色视图；修改请引用要素编号（示例：修改 1.2.1：触发条件：……）。\n\n分角色成果（当前服务对象：' + roleNamesLine() + '）\n' + (outs || '· 请在右上角选择服务对象后重新生成，以获得对应成果视图');
+  return '生成前校验通过：动作均在允许清单内 ✓ 无编造数值（一律参数占位）✓ 不依赖机型不具备的能力 ✓ 依据引用与新增设计分开标注 ✓。\n另：检索"恢复确认时间典型值"零命中——确认时长保持参数占位、不补造数值；"固定配置还是交下游寻优"作为待确认项挂起。\n✅ 生成完成（v1.0）。覆盖矩阵上的三个洞已在草案中标注"留待反例校核"，后续将用具体反例逐个修订。右侧预览可切换角色视图；修改请引用要素编号（示例：修改 1.2.1：触发条件：……）。\n\n分角色成果（当前服务对象：' + roleNamesLine() + '）\n' + (outs || '· 服务对象未设定（应为局方及技术支撑），请刷新页面后重新生成');
 }
 
 /* AI 应答统一入口：打字机文本＋可选附卡片＋完成回调 */
@@ -3216,7 +3216,7 @@ function clarSubmit(id, useRecommend) {
   const m = s.chat.find(x => x.id === id);
   if (!m || m.answered) return;
   if (!state.userRoles.length) {
-    toast('请先在右上角下拉框选择服务对象（局方/运营人/服务方）', 'err');
+    toast('请先确认右上角服务对象（局方及技术支撑）', 'err');
     return;
   }
   const lines = [];
@@ -3650,7 +3650,7 @@ function rightProcessHtml(s) {
     const f = ROLE_FOCUS[k];
     if (!f) return '';
     return `<div class="rf-row"><span class="rf-name" style="background:${f.color}">${esc(f.name)}</span><span class="rf-focus">${esc(f.focus)}</span></div>`;
-  }).join('') : '<div class="rf-empty">未选择服务对象——请在右上角选择（局方/运营人/服务方）</div>';
+  }).join('') : '<div class="rf-empty">未设定服务对象——右上角应显示「局方及技术支撑」，如为空请刷新页面</div>';
   const PHASE_GROUPS = [
     { key: 'clarify',  name: '需求澄清', color: '#1a6dff' },
     { key: 'evidence', name: '证据核对', color: '#7c3aed' },
@@ -3881,11 +3881,10 @@ function viewMining() {
         <span class="role-ava ra-ai">${ROBOT_SVG}</span>
         <span class="rb-name">${ROLES.ai.name}<span class="rb-sub">${ROLES.ai.sub}</span></span>
       </div>
-      <select class="role-select" data-act="role-change" title="选择服务对象——同一研究主题将按所选角色提供不同成果与对话重点">
-        <option value="regulator" ${state.userRoles[0] === 'regulator' ? 'selected' : ''}>局方及技术支撑（判据·能力条件·适用边界）</option>
-        <option value="operator" ${state.userRoles[0] === 'operator' ? 'selected' : ''}>运营人（触发·动作·恢复·异常策略）</option>
-        <option value="service" ${state.userRoles[0] === 'service' ? 'selected' : ''}>协调服务方（信息交换·通行协调·失效衔接）</option>
-      </select>
+      <div class="role-chip static" title="服务对象固定为局方及技术支撑——同一研究主题按其判据、能力条件与适用边界提供成果与对话重点">
+        <span class="role-ava ra-regulator">${ROLES.regulator.short}</span>
+        <span class="rb-name">${ROLES.regulator.name}<span class="rb-sub">${ROLES.regulator.sub}</span></span>
+      </div>
     </div>
   </div>
   ${banner}
@@ -3933,7 +3932,7 @@ function viewMining() {
         <button class="btn ghost sm" data-act="mining-add-section" ${s.doc ? '' : 'disabled'}>+ 新增二级分类</button>
         <button class="btn ghost sm" data-act="mining-undo" ${canUndo ? '' : 'disabled'}>↶ 撤回</button>
         <button class="btn ghost sm" data-act="mining-redo" ${canRedo ? '' : 'disabled'}>↷ 右撤回</button>
-        <button class="btn primary sm" data-act="mining-save" ${s.doc ? '' : 'disabled'}>💾 保存</button>
+        <button class="btn primary sm" data-act="mining-save" ${s.doc ? '' : 'disabled'} title="保存当前规则条目，并同步到「数字飞行规则条目管理」；同编号条目将被更新，不会重复新建">💾 保存</button>
       </div>
       <div class="preview-body">
         <div class="preview-content">${docHtml}</div>
@@ -3951,7 +3950,7 @@ function miningSend() {
   if (!ta) return;
   const val = ta.value.trim();
   if (!val) { toast('请输入内容', 'err'); return; }
-  if (!state.userRoles.length) { toast('请先在右上角下拉框选择服务对象（局方/运营人/服务方）', 'err'); return; }
+  if (!state.userRoles.length) { toast('请先确认右上角服务对象（局方及技术支撑）', 'err'); return; }
   ta.value = '';
   const s = activeSession();
   if (!s.named) { s.name = val.slice(0, 14) + (val.length > 14 ? '…' : ''); s.named = true; }
@@ -4202,24 +4201,72 @@ function miningRedo() {
   render();
   toast(`已恢复：${s.history[s.historyIndex].note}`);
 }
+/* 保存后的入库动作：把挖掘文档同步为「数字飞行规则条目管理」里的一条规则条目。
+   同编号已存在则更新（等同对话修改），否则新建——保证重复保存不会产生重复条目。 */
+function upsertRuleFromDoc(s, ver, newVersion) {
+  const doc = s.doc;
+  const rid = String(doc.code || '').trim() || ('DFR-NEW-' + String(Date.now()).slice(-4));
+  doc.code = rid;
+  const firstName = doc.chapters[0] ? doc.chapters[0].title : '';
+  const name = doc.name || firstName || rid;
+  const baseItems = [
+    { k: '规则条目编号', v: rid },
+    { k: '规则条目名称', v: name },
+    { k: '适用场景', v: firstName || '—' },
+    { k: '规则主体', v: '规则挖掘生成' }
+  ];
+  const existing = RULES.find(x => x.id === rid);
+  const sourceGroup = existing
+    ? existing.groups.filter(g => g.title === '引用来源')
+    : [{ title: '引用来源', items: [
+        { k: '来源文档', v: '规则挖掘会话自动生成' },
+        { k: '来源会话', v: s.name },
+        { k: '生成时间', v: nowStr() },
+        { k: '文本性质', v: '由大模型按场景要素与条款证据起草，需人工校核后方可作为有效依据。' }
+      ] }];
+  const groups = [{ title: '基础信息', items: baseItems }, ...docToRuleGroups(doc), ...sourceGroup];
+  let created = false;
+  if (!existing) {
+    RULES.push({
+      id: rid, name, part: '规则挖掘', section: firstName || '', version: ver,
+      status: '草稿', updated: nowStr(), score: null, threshold: 80, scores: [],
+      groups, history: []
+    });
+    created = true;
+  } else {
+    existing.groups = groups;
+    existing.name = name;
+    existing.version = ver;
+    existing.updated = nowStr();
+  }
+  const r = RULES.find(x => x.id === rid);
+  if (created || newVersion) {
+    r.history.unshift({
+      v: ver, time: nowStr(),
+      op: created ? '新建' : '对话修改',
+      reason: created ? '由规则挖掘生成并保存' : '通过多轮对话编辑',
+      detail: created ? `已添加到规则条目管理，状态「草稿」` : '内容已同步至规则条目管理'
+    });
+  }
+  return { rid, created };
+}
 function miningSave() {
   const s = activeSession();
   if (!s || !s.doc) return;
-  if (!hasUnsavedChanges(s)) { toast('当前没有未保存的更改'); return; }
-  const ver = nextVersion(s.doc);
-  markAllRevs(s.doc, ver);
-  commitSnapshot(s, ver, '手动保存', '保存');
-  if (s.history[s.historyIndex]) s.history[s.historyIndex] = { doc: clone(s.doc), note: s.history[s.historyIndex].note };
-  if (s.sourceRuleId) {
-    const r = RULES.find(x => x.id === s.sourceRuleId);
-    if (r) {
-      r.groups = [...r.groups.filter(g => g.title === '基础信息'), ...docToRuleGroups(s.doc), ...r.groups.filter(g => g.title === '引用来源')];
-      r.version = ver; r.updated = nowStr();
-      r.history.unshift({ v: ver, time: nowStr(), op: '对话修改', reason: '通过多轮对话编辑', detail: '内容已同步' });
-    }
+  const dirty = hasUnsavedChanges(s);
+  let ver = s.doc.version;
+  if (dirty) {
+    ver = nextVersion(s.doc);
+    markAllRevs(s.doc, ver);
+    commitSnapshot(s, ver, '手动保存', '保存');
+    if (s.history[s.historyIndex]) s.history[s.historyIndex] = { doc: clone(s.doc), note: s.history[s.historyIndex].note };
   }
+  const { rid, created } = upsertRuleFromDoc(s, ver, dirty);
+  s.savedRuleId = rid;
   render();
-  toast(`已保存，当前版本 ${ver}`);
+  toast(created
+    ? `已保存并添加到「数字飞行规则条目管理」：${rid}（${ver}，状态 草稿）`
+    : `已保存并同步规则条目：${rid}（${ver}）`);
 }
 function miningExport() {
   const s = activeSession();
@@ -5268,18 +5315,7 @@ function showCtxMenu(x, y, html) {
   if (rect.bottom > window.innerHeight - 6) menu.style.top = (window.innerHeight - rect.height - 6) + 'px';
 }
 function hideCtxMenu() { $('#ctxMenuLayer').innerHTML = ''; }
-/* 服务对象下拉框：change 事件处理（下拉选择不触发 click 委托） */
-document.addEventListener('change', e => {
-  const act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
-  if (!act || act.dataset.act !== 'role-change') return;
-  const k = act.value;
-  if (ROLES[k] && state.userRoles[0] !== k) {
-    state.userRoles = [k];
-    if (state.previewRole !== 'all' && state.previewRole !== k) state.previewRole = 'all';
-    render();
-    toast(`已切换服务对象：${ROLES[k].name}（${ROLES[k].sub}）——对话重点与成果视图将按该角色差异化`);
-  }
-});
+/* 服务对象已固定为「局方及技术支撑」，不再提供多角色切换 */
 
 document.addEventListener('contextmenu', e => {
   if (state.view === 'set-edit') {
@@ -6603,7 +6639,7 @@ render();
     if (!ta) return;
     const val = ta.value.trim();
     if (!val) { toast('请输入内容', 'err'); return; }
-    if (!state.userRoles.length) { toast('请先在右上角选择服务对象', 'err'); return; }
+    if (!state.userRoles.length) { toast('请先确认右上角服务对象（局方及技术支撑）', 'err'); return; }
     if (busy) { toast('正在处理，请稍候', 'err'); return; }
     ta.value = '';
     const s = activeSession();
