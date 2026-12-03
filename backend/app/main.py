@@ -47,6 +47,21 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="低空数字飞行规则挖掘 · Web Agent", lifespan=lifespan)
 
 
+@app.middleware("http")
+async def no_cache_frontend(request, call_next):
+    """前端是纯静态、无构建链：改了文件必须刷新即生效，故一律要求重新校验。
+
+    不做强缓存（max-age），浏览器每次带 ETag 回源，命中则 304，代价可忽略；
+    避免出现「代码已改、页面还是旧脚本」的假象。
+    """
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith(("/assets/", "/static/")):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return response
+
+
+
 def _msg_path(sid: str):
     return SESSION_DIR / f"{sid}.messages.json"
 
